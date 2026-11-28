@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
 from src.hash_table import HashTable
+from src.horner_hash import render_horner_calculation
 from src.linear_probing_hash_table import LinearProbingHashTable
 
 
@@ -29,6 +30,11 @@ button{padding:10px 16px;margin-top:12px;font:inherit;font-weight:700;cursor:poi
 .entry code{font-weight:700}
 .collision{border-color:#f9ab00;background:#fffaf0}
 .probe-path{line-height:1.6}
+.hash-calculation{margin-top:8px;font-size:13px}
+.hash-calculation summary{cursor:pointer;color:#174ea6;font-weight:700}
+.hash-calculation ol{margin:8px 0;padding-left:28px;line-height:1.55}
+.hash-calculation li{overflow-wrap:anywhere}
+.hash-calculation p{margin:8px 0 0;font-weight:700}
 @media(max-width:700px){.comparison{grid-template-columns:1fr}.bucket{grid-template-columns:1fr}}
 """
 
@@ -43,7 +49,8 @@ def _render_chaining(table):
                     '<div class="entry">'
                     f"<code>{html.escape(key)}</code> = {html.escape(value)}"
                     f"<br><small>hash {hash_value} % {table.capacity} = bucket {bucket_index}; "
-                    f"stored at bucket {bucket_index}</small></div>"
+                    f"stored at bucket {bucket_index}</small>"
+                    f"{render_horner_calculation(key, table.capacity)}</div>"
                 )
             content = "".join(entries)
             row_class = "bucket collision" if len(chain) > 1 else "bucket"
@@ -73,9 +80,11 @@ def _render_linear_probing(table):
             content = (
                 '<div class="entry">'
                 f"<code>{html.escape(key)}</code> = {html.escape(value)}"
-                f"<br><small>hash {hash_value}; home bucket {home_bucket}; "
-                f"stored at bucket {bucket_index}</small>"
-                f'<div class="probe-path"><strong>Probe path:</strong> {path}</div></div>'
+                f"<br><small>hash {hash_value}; home bucket {home_bucket} "
+                f"(start bucket {home_bucket}); stored at bucket {bucket_index} "
+                f"(final stored bucket {bucket_index})</small>"
+                f'<div class="probe-path"><strong>Probe path:</strong> {path}</div>'
+                f"{render_horner_calculation(key, table.capacity)}</div>"
             )
         elif state == "deleted":
             row_class = "bucket"

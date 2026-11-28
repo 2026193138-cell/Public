@@ -4,6 +4,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
+from src.horner_hash import render_horner_calculation
 from src.shortener import UrlShortener
 
 
@@ -55,6 +56,11 @@ h2{margin:0 0 8px;font-size:20px}
 .chain-node{display:flex;flex:0 0 230px;flex-direction:column;gap:8px;padding:12px;border:2px solid #8ab4f8;border-radius:9px;background:#f8fbff}
 .chain-node code{overflow-wrap:anywhere;color:#174ea6}
 .chain-node small{color:#5f6368}
+.hash-calculation{margin-top:8px;font-size:13px}
+.hash-calculation summary{cursor:pointer;color:#174ea6;font-weight:700}
+.hash-calculation ol{margin:8px 0;padding-left:28px;line-height:1.55}
+.hash-calculation li{overflow-wrap:anywhere}
+.hash-calculation p{margin:8px 0 0;font-weight:700}
 .result-card{padding:22px;border:1px solid #d5e2f7;border-radius:12px;background:#f8fbff}
 .result-url{display:block;margin:8px 0 20px;overflow-wrap:anywhere;font-size:20px;font-weight:700}
 .original-url{overflow-wrap:anywhere}
@@ -168,6 +174,7 @@ class UrlShortenerServer:
                                         f"<code>{html.escape(str(key))}</code>"
                                         f'<span><b>value:</b> {html.escape(str(value))}</span>'
                                         f"<small>hash {hash_value} % {table.capacity} = {bucket_index}</small>"
+                                        f"{render_horner_calculation(str(key), table.capacity)}"
                                         "</article>",
                                     )
                                 )
